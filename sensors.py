@@ -1,7 +1,4 @@
 from communication import SerialComm
-import cv2
-import math
-from ultralytics import YOLO
 import params
 import threading
 import time
@@ -14,6 +11,8 @@ class SensorData():
         self.ahrs = AHRS_Sensor(params.ahrs_)
         self.lora_send = lora_send or DataProcess()
         self.idle_time = 0.05
+        self.data_ = [None, None, None, [None, None, None]]
+        self.data_ready = False
 
         threading.Thread(target=self.gps.read_data,daemon=True).start()
         threading.Thread(target=self.ahrs.process_data,daemon=True).start()
@@ -61,44 +60,6 @@ class AHRS_Sensor():
 
             
 
-# class Camera_:coordinates = gps.read_data()
-#     def __init__(self, model_path="AIML/Camera/homingv1.pt", cam_id=2):
-#         self.REAL_WIDTH = 0.6 
-#         self.FOCAL_LENGTH = 776.54
-#         self.model = YOLO(model_path)
-#         self.camera = cv2.VideoCapture(cam_id)
-
-#     def get_reading(self):
-#         ret, frame = self.camera.read()
-#         if not ret:
-#             return None, None, None
-
-#         results = self.model(frame, verbose=False)
-        
-#         image_center_x = frame.shape[1] / 2
-#         image_center_y = frame.shape[0] / 2
-
-#         for r in results:
-#             for box in r.boxes:
-#                 x1, y1, x2, y2 = box.xyxy[0].tolist()
-#                 pixel_width = x2 - x1
-
-    
-#                 target_center_x = (x1 + x2) / 2
-#                 target_center_y = (y1 + y2) / 2
-                
-#                 alpha = math.degrees(math.atan2((target_center_x - image_center_x), self.FOCAL_LENGTH))
-#                 beta = -math.degrees(math.atan2((target_center_y -image_center_y), self.FOCAL_LENGTH))
-#                 distance = (self.REAL_WIDTH * self.FOCAL_LENGTH) / pixel_width
-
-#                 return alpha, beta, distance
-
-#         return 0,0,0
-
-#     def release(self):
-#         self.camera.release()
-#         cv2.destroyAllWindows()
-
 
 class GPS():
     def __init__(self,gps_com):
@@ -132,32 +93,3 @@ class GPS():
                 self.latitude = self.latitude
                 self.longitude = self.longitude
                 self.no_satellites = self.no_satellites
-            
-
-
-# class MagneticSensor():
-#     def __init__(self,serial_port,baud_rate):
-#         self.serial_port = serial_port
-#         self.baud_rate = baud_rate
-#         self.ser = serial.Serial(self.serial_port,self.baud_rate)
-
-#         self.roll, self.pitch, self.heading = self.read_data()
-        
-
-#     def read_data(self):   
-#         line = self.ser.readline().decode().rstrip()
-#         data= line.split(',')
-
-#         if len(data) == 3:
-#             x = float(data[0])
-#             y = float(data[1])
-#             z = float(data[2])
-
-#             roll = (math.atan2(z,y) * -1*180/math.pi)
-#             pitch = (math.atan2(z,x) * 180/math.pi)
-#             heading = math.degrees(math.atan2(y,x))
-
-#             return roll, pitch, heading
-
-
-    
